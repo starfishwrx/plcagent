@@ -1,0 +1,19 @@
+{
+  "name": "plcagent-gui",
+  "version": "1.0.0",
+  "description": "Local GUI and CLI automation for replying on the gkong forum",
+  "main": "reply.js",
+  "type": "module",
+  "scripts": {
+    "reply": "node reply.js",
+    "gui": "node server.js",
+    "test": "node --check reply.js && node --check server.js && node --check lib/reply-flow.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.1.0",
+    "playwright": "^1.58.2"
+  }
+}

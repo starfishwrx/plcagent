@@ -25,6 +25,7 @@ PLCagent is an OpenCode/OpenClaw-friendly browser automation skill for gongkong 
 - Rich text reply editor filling works
 - Local `--submit` mode is wired in
 - Screenshots are saved for inspection
+- A local browser GUI entrypoint is available for manual operators
 
 ## Next Milestones
 
@@ -32,3 +33,4 @@ PLCagent is an OpenCode/OpenClaw-friendly browser automation skill for gongkong 
 2. Add thread creation flow with `bid`, title, and body
 3. Add selector validation and better failure diagnostics
 4. Package the workflow as a reusable skill entrypoint
+5. Unify the Python agent flow and the local GUI flow behind one tested automation core

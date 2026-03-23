@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PLCagent Local GUI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <p class="eyebrow">Local Browser Automation</p>
+        <h1>PLCagent GUI</h1>
+        <p class="intro">
+          本地填表、本地起浏览器、本地保存截图。适合先人工观察，再决定是否开启自动提交。
+        </p>
+      </section>
+
+      <section class="panel">
+        <form id="reply-form">
+          <div class="grid">
+            <label>
+              <span>论坛账号</span>
+              <input id="username" name="username" type="text" autocomplete="username" />
+            </label>
+            <label>
+              <span>论坛密码</span>
+              <input id="password" name="password" type="password" autocomplete="current-password" />
+            </label>
+            <label>
+              <span>帖子 ID</span>
+              <input id="postId" name="postId" type="text" placeholder="507427" required />
+            </label>
+            <label class="toggle">
+              <input id="submit" name="submit" type="checkbox" />
+              <span>自动提交回复</span>
+            </label>
+            <label class="toggle">
+              <input id="headless" name="headless" type="checkbox" />
+              <span>无头运行</span>
+            </label>
+          </div>
+
+          <label class="full">
+            <span>回复内容</span>
+            <textarea
+              id="content"
+              name="content"
+              rows="8"
+              placeholder="输入准备回复到帖子里的内容"
+              required
+            ></textarea>
+          </label>
+
+          <div class="actions">
+            <button id="submit-button" type="submit">开始执行</button>
+            <p id="status" class="status">等待输入。</p>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel result-panel">
+        <div class="result-header">
+          <h2>结果</h2>
+          <a href="/api/health" target="_blank" rel="noreferrer">Health API</a>
+        </div>
+        <div id="summary" class="summary">暂无执行结果。</div>
+        <div id="screenshots" class="screenshots"></div>
+        <pre id="logs" class="logs">日志会显示在这里。</pre>
+      </section>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
