@@ -1,28 +1,48 @@
+[English](README.en.md)
+
 # PLCagent
 
-PLCagent is a Playwright-based automation repo for gongkong/gkong forum reply workflows. The repository now has two operator-facing paths:
+## Overview
 
-- Python CLI: better for OpenClaw or scripted runs
-- Node local GUI in `gui/`: better for manual local execution with a simple browser form
+PLCagent 是一个基于 Playwright 的工控论坛自动化脚手架，当前聚焦回帖流程：打开帖子页、判断是否需要登录、必要时自动登录、塦充回复内容，并按需提交。
 
-## What Is In This Repo
+默认入口是 `python -m plcagent.main`。
 
-- `src/plcagent/`: Python automation scaffold for agent-driven runs
-- `skills/plcagent/SKILL.md`: workspace-ready OpenClaw skill folder
-- `gui/reply.js`: Node CLI wrapper for the local reply flow
-- `gui/server.js` + `gui/public/`: local GUI version
+## Features
 
-## Quick Setup
+- 从本地 `.env` 读取论坛账号和运行参数
+- 打开目标帖子页并检测是否需要登录
+- 必要时跳转登录并返回原帖子页
+- 自动填写回复编辑器内容
+- 支持只起茉，不提交
+- 运行时自动保存截图到 `artifacts/`
 
-### Python / OpenClaw path
+## Project Structure
 
-```bash
-uv sync
-uv run playwright install chromium
-cp .env.example .env
+```text
+plcagent/
+├── src/plcagent/
+│   ├── main.py
+│   ├── config.py
+│   └── forum_client.py
+├── tests/
+├── prompts/
+├── skill/
+├── artifacts/
+├── .env.example
+├── pyproject.toml
+└── README.md
 ```
 
-Fill in `.env` with your local credentials:
+## Quick Start
+
+```powershell
+uv sync
+uv run playwright install chromium
+Copy-Item .env.example .env
+```
+
+然后在 `.env` 中塦写：
 
 ```env
 GONGKONG_USERNAME=your_username
@@ -31,112 +51,67 @@ HEADLESS=false
 ARTIFACTS_DIR=./artifacts
 ```
 
-### Node local GUI path
+## Configuration
 
-```bash
-cd gui
-npm install
-npx playwright install chromium
-```
+当前配置来自 `.env`：
 
-If you prefer env vars instead of typing credentials into the GUI every time, you can also set:
+- `GONGKONG_USERNAME`：论坛用户名
+- `GONGKONG_PASSWORD`：论坛密码
+- `HEADLESS`：是否无头运行，支持 `true` 或 `false`
+- `ARTIFACTS_DIR`：截图输出目录，默认 `artifacts`
 
-```bash
-set GONGKONG_USERNAME=your_username
-set GONGKONG_PASSWORD=your_password
-```
-
-Windows PowerShell:
-
-```powershell
-$env:GONGKONG_USERNAME="your_username"
-$env:GONGKONG_PASSWORD="your_password"
-```
+如果缺少必填变量，程序会直接退出并打印缺失项。
 
 ## Usage
 
-### Python CLI
+只起草，不提交：
 
-Draft only:
-
-```bash
-uv run python -m plcagent.main "帖子URL" "回复内容"
+```powershell
+uv run python -m plcagent.main "<thread_url>" "<reply_content>"
 ```
 
-Draft and submit:
+起草后直接提交：
 
-```bash
-uv run python -m plcagent.main --submit "帖子URL" "回复内容"
+```powershell
+uv run python -m plcagent.main --submit "<thread_url>" "<reply_content>"
 ```
 
-### Node CLI
+命令执行后会输出：
 
-Draft only:
+- 使用的账号
+- 是否成功起草
+- 是否尝试过登录
+- 是否已提交
+- 最终页面 URL
+- 截图路径
 
-```bash
-cd gui
-node reply.js --post 507427 --content "你好，这里是回复内容"
-```
+## API / Interfaces
 
-Draft and submit:
+这个仓库当前没有 HTTP API，对外接口主要是命令行和内部 Python 模块：
 
-```bash
-cd gui
-node reply.js --post 507427 --content "你好，这里是回复内容" --submit
-```
+- CLI 入口：`src/plcagent/main.py`
+- 配置加载：`src/plcagent/config.py`
+- 论坛交互：`src/plcagent/forum_client.py`
 
-### Local GUI
+自动化流程包含这些步骤：
 
-```bash
-cd gui
-npm run gui
-```
+1. 打开目标帖子页
+2. 检查是否已登录
+3. 必要时跳转登录页并回到帖子页
+4. 定位回复编辑器并写入内容
+5. 视 `--submit` 是否存在来决定是否点击提交
+6. 保存截图
 
-Then open [http://127.0.0.1:3000](http://127.0.0.1:3000), fill in the account, post ID, and reply content, and choose whether to auto-submit.
+## Troubleshooting
 
-Screenshots are written to `artifacts/`.
+- 提示缺少环境变量：检查 `.env` 是否存在，并确认账号密码已填写。
+- 登录后没有回到帖子页：确认论坛登录页跳转规则没有变化。
+- 找不到回复框：页面结构可能已变更，先查看 `artifacts/` 里的截图。
+- 提交失败：先不带 `--submit` 运行，确认起茉程正常，再检查论坛页面结构。
+- 浏览器启动失败：重新执行 `uv run playwright install chromium`。
 
-## OpenClaw Beginner Steps
+## License / Notes
 
-These steps follow the official OpenClaw install and skills flow:
-
-1. Install OpenClaw with Node 22.16+ or Node 24 preferred, then run `openclaw onboard --install-daemon`.
-2. Clone this repository into the workspace you want OpenClaw to use.
-3. Put the skill folder into your OpenClaw workspace as `<workspace>/skills/plcagent/SKILL.md`, or keep this repo itself inside that workspace and copy `skills/plcagent/`.
-4. Start a new session so the workspace skill is reloaded.
-5. Verify the skill is visible with `openclaw skills list`.
-6. Run a first test such as `openclaw agent --message "用 plcagent 帮我草拟一个工控网论坛回复，不要提交"` and check the screenshots/artifacts it returns.
-
-Useful official references:
-
-- OpenClaw GitHub: [github.com/openclaw/openclaw](https://github.com/openclaw/openclaw)
-- Onboarding CLI: [docs.openclaw.ai/start/wizard](https://docs.openclaw.ai/start/wizard)
-- Skills loading: [docs.openclaw.ai/skills](https://docs.openclaw.ai/skills)
-- Skills CLI: [docs.openclaw.ai/cli/skills](https://docs.openclaw.ai/cli/skills)
-- ClawHub registry: [docs.openclaw.ai/clawhub](https://docs.openclaw.ai/clawhub)
-
-## Project Layout
-
-```text
-plcagent/
-├── .env.example
-├── project_brief.md
-├── pyproject.toml
-├── gui/
-│   ├── package.json
-│   ├── reply.js
-│   ├── server.js
-│   └── public/
-├── skills/
-│   └── plcagent/
-│       └── SKILL.md
-├── src/
-│   └── plcagent/
-└── tests/
-```
-
-## Notes
-
-- Credentials stay local and should not be committed.
-- The Python flow currently targets OpenClaw/script usage.
-- The GUI path is intended for local operators who want a visible form and screenshot feedback.
+- 账号密码只保存在本地 `.env`，不要提交到仓库。
+- 当前实现优先保证回帖流程可跑通，尚未覆盖更复杂的论坛交互场景。
+- 任何自动化提交动作都应先确认符合目标站点规则。
